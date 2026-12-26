@@ -58,7 +58,8 @@ h1{font-size:clamp(30px,4.4vw,50px);max-width:22ch}
 #pan{background:var(--bg);padding:18px 20px;display:grid;gap:14px;align-content:start;border-block:1px solid var(--line)}
 #pan select{width:100%;font-weight:600}
 .avg{display:flex;flex-direction:column;aspect-ratio:8/5;width:100%;box-shadow:inset 0 0 0 1px #0003;outline:1px solid var(--line)}
-.avg i{display:block;min-height:0}
+.seg{display:grid;grid-template-columns:1fr 1fr}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;margin-left:-1px}.duzy{width:44px;height:28px}
+.nz{display:flex;gap:10px;align-items:center}.avg i{display:block;min-height:0}
 .bars{display:grid;grid-template-columns:18px auto minmax(0,1fr) auto;gap:5px 8px;align-items:center;font-size:15px}
 .trk{height:12px;background:var(--soft);position:relative}.trk i{display:block;height:100%;box-shadow:inset 0 0 0 1px #0004}
 .trk b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
@@ -97,8 +98,8 @@ h2{font-size:24px}button,select{min-height:48px}
 #stage,#ctl{display:contents}
 #mapb{order:1;position:sticky;top:0;z-index:5;min-height:0;background:var(--bg);display:grid;box-shadow:0 1px 0 var(--line)}
 #plot{position:relative;inset:auto;height:clamp(236px,61vw,350px);background:var(--sea)}
-#mode{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:var(--soft)}
-#mode button{border:0;border-radius:0;background:none;min-height:44px;padding:4px;font-size:15px}
+#mode{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--soft)}
+#mode button{border:0;border-radius:0;background:none;min-height:44px;padding:4px 2px;font-size:clamp(13px,3.8vw,15px)}
 #mode button[aria-pressed=true]{background:var(--on);color:var(--onink)}
 .dl{display:none}
 #zoom{right:auto;left:10px;top:calc(clamp(236px,61vw,350px) - 54px);display:flex;gap:6px}#zoom #zr{width:auto;padding:0 12px;font-size:15px!important}
@@ -144,6 +145,7 @@ h2{font-size:24px}button,select{min-height:48px}
 <div class="scroll"><table id="t"></table></div></section>
 <section class="band w" id="not"><details id="det"><summary><h2>Jak to policzone</h2></summary><div>
 <p>Udziały kolorów pochodzą z pikseli flag narysowanych w ich urzędowych proporcjach. Każdy piksel trafił do jednego z ośmiu kolorów; brązy, szarości i fiolety z herbów to „inne”. Średnia regionu liczy każdą flagę tak samo, bez względu na wielkość państwa.</p>
+<p>„Zmieszane kolory” to średnia światła ze wszystkich pikseli: kolor, jaki zobaczysz, gdy flagi będą tak daleko, że zleją się w jedną plamę. To nie jest mieszanie farb, które dałoby ciemniejszy wynik.</p>
 <p>Bordo (Katar, Łotwa) jest liczone jako czerwony, złoto jako żółty. Granica między niebieskim a błękitnym jest umowna: zdecydował odcień, a przy Estonii, Gabonie i Komorach oficjalna nazwa koloru.</p>
 <p>Symbole oznaczone są ręcznie, razem z drobnymi elementami herbów, dlatego np. Chorwacja ma półksiężyc i gwiazdę. Union Jack liczy się też jako krzyż.</p>
 <p>Zbiór to 193 państwa ONZ oraz Kosowo, Palestyna, Tajwan i Watykan. Afganistan ma trójkolorową flagę używaną w ONZ, nie flagę talibów. Terytoria zależne (np. Grenlandia) są szare. Podział na regiony jest umowny.</p>
@@ -160,11 +162,11 @@ const KONT=['Europa','Azja','Afryka','Ameryka','Oceania'];
 const MOJ=['PL','CZ','DE','AT','RU','SE'];
 // etykieta długa (komputer) i krótka (telefon)
 const dk=(d,k)=>`<span class="dl">${d}</span><span class="sl">${k}</span>`;
-const TRYB={flagi:'Flagi',dom:dk('Kolor dominujący','Dominujący'),reg:dk('Średnia regionu','Średnia')};
+const TRYB={flagi:'Flagi',dom:dk('Kolor dominujący','Dominujący'),reg:dk('Średnia regionu: pasy','Pasy'),mix:dk('Średnia: zmieszana','Mieszane')};
 const LOG={i:dk('Mają wszystkie wybrane','Wszystkie'),lub:dk('Mają dowolny z wybranych','Dowolny'),tylko:dk('Tylko wybrane kolory','Tylko te')};
 const TABS={kol:'Kolory',sym:'Symbole',reg:'Region'};
 const tel=matchMedia('(max-width:760px)');
-const S={kol:[],sym:[],log:'i',min:1,tryb:'flagi',wid:'eu-sr',edit:false,moj:MOJ.slice(),sort:'01',tab:'kol',kont:0};
+const S={kol:[],sym:[],log:'i',min:1,tryb:'flagi',wid:'eu-sr',edit:false,moj:MOJ.slice(),sort:'01',tab:'kol',kont:0,mix:false};
 try{const m=JSON.parse(localStorage.getItem('flagi-moj'));if(Array.isArray(m))S.moj=m.filter(k=>KRAJE[k])}catch(e){}
 
 // ---------- obliczenia ----------
@@ -173,6 +175,12 @@ const srednia=l=>KOL.map((_,i)=>l.length?l.reduce((a,k)=>a+KRAJE[k].c[i],0)/l.le
 const kont=n=>REGIONY.filter(r=>r[2]==n).flatMap(r=>r[3]);
 const regOf={};REGIONY.forEach(r=>r[3].forEach(k=>regOf[k]=r));
 const SWIAT=srednia(KEYS);
+// mieszanie: średnia światła (liniowe RGB) z pikseli flag, każda flaga waży tyle samo; wynik jako kolor sRGB
+function mieszaj(l){
+  if(!l.length)return'#888888';
+  return'#'+[0,1,2].map(i=>{const v=l.reduce((a,k)=>a+KRAJE[k].m[i],0)/l.length,g=v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055;return Math.round(g*255).toString(16).padStart(2,'0')}).join('');
+}
+const REGMIX=Object.fromEntries(REGIONY.map(r=>[r[0],mieszaj(r[3])]));
 const REGAVG=Object.fromEntries(REGIONY.map(r=>[r[0],srednia(r[3])]));
 function widok(id){ // region: [nazwa, lista państw]
   if(id=='swiat')return['Cały świat',KEYS];
@@ -206,15 +214,16 @@ function panel(){
   let h=`<select id="wyb" aria-label="Region">${kraj?`<option selected value="${S.wid}">${kraj.n}</option>`:''}${opt('swiat','Cały świat')}${opt('moj','Mój region')}${KONT.map(k=>{const r=REGIONY.filter(r=>r[2]==k);return`<optgroup label="${k}">${r.length>1?opt('k:'+k,k+' (cała)'):''}${r.map(r=>opt(r[0],r[1])).join('')}</optgroup>`}).join('')}</select>`;
   if(kraj){
     const r=regOf[S.wid],pod=KEYS.filter(k=>k!=S.wid).map(k=>[k,KRAJE[k].c.reduce((a,v,i)=>a+Math.abs(v-kraj.c[i]),0)]).sort((a,b)=>a[1]-b[1]).slice(0,6).map(x=>x[0]);
-    h+=`<div class="row" style="gap:14px">${flaga(S.wid,120)}</div><h3>${kraj.n}</h3>${slupki(kraj.c)}
+    h+=`<div class="row" style="gap:14px">${flaga(S.wid,120)}</div><h3>${kraj.n}</h3><p class="row"><span class="sw duzy" style="background:${mieszaj([S.wid])}"></span>Wszystkie kolory po zmieszaniu</p>${slupki(kraj.c)}
     <p class="mut">Kreska: średnia światowa.</p>
     <p><strong>Symbole:</strong> ${kraj.s?[...kraj.s].map(s=>SYM[s]).join(', '):'brak'}</p>
     <div><p class="mut" style="margin-bottom:6px">Najbliższy rozkład kolorów</p>${listaFlag(pod,28)}</div>
     <button data-w="${r[0]}">Pokaż region: ${r[1]}</button>`;
   }else{
     const[n,l]=widok(S.wid),a=srednia(l);
-    h+=`<div class="avg" role="img" aria-label="Średnia flaga: ${n}">${paski(a).map(([v,i])=>`<i style="flex:${v} 0 0;background:${HEX[i]}"></i>`).join('')}</div>
-    <div><h3>Średnia flaga: ${n}</h3><p class="mut">Procent powierzchni, a obok liczba flag z tym kolorem (z ${l.length}). Kreska: średnia światowa.</p></div>
+    h+=`<div class="seg" role="group" aria-label="Sposób uśredniania"><button data-m="0" aria-pressed="${!S.mix}">Pasy</button><button data-m="1" aria-pressed="${S.mix}">Zmieszane kolory</button></div>
+    <div class="avg" role="img" aria-label="Średnia flaga: ${n}${S.mix?', kolory zmieszane: '+mieszaj(l):''}">${S.mix?`<i style="flex:1;background:${mieszaj(l)}"></i>`:paski(a).map(([v,i])=>`<i style="flex:${v} 0 0;background:${HEX[i]}"></i>`).join('')}</div>
+    <div><h3>${S.mix?'Zmieszany kolor':'Średnia flaga'}: ${n}</h3><p class="mut">Procent powierzchni, a obok liczba flag z tym kolorem (z ${l.length}). Kreska: średnia światowa.</p></div>
     ${l.length?slupki(a,i=>`${l.filter(k=>KRAJE[k].c[i]>=1).length} fl.`):'<p>Region jest pusty. Klikaj państwa na mapie, żeby je dodać.</p>'}
     ${l.length<60?listaFlag(l,26):''}`;
     if(S.wid=='moj')h+=`<div class="row"><button id="ed" aria-pressed="${S.edit}">${S.edit?'Gotowe':'Dodawaj i usuwaj państwa na mapie'}</button>${S.edit?'<button id="cz">Wyczyść</button><p class="tel mut">Dotykaj państw na mapie, żeby je dodać lub usunąć. Dwoma palcami przybliżysz.</p>':''}</div>`;
@@ -224,7 +233,8 @@ function panel(){
 }
 $('pan').addEventListener('change',e=>{if(e.target.id=='wyb')wybierz(e.target.value,true)});
 $('pan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.k)wybierz(b.dataset.k,true);
+  if(b.dataset.m){S.mix=b.dataset.m=='1';if(S.tryb=='reg'||S.tryb=='mix')S.tryb=S.mix?'mix':'reg';odswiez();document.querySelector(`#pan [data-m="${+S.mix}"]`).focus({preventScroll:true})}
+  else if(b.dataset.k)wybierz(b.dataset.k,true);
   else if(b.dataset.w){wybierz(b.dataset.w,!b.dataset.e||tel.matches);if(b.dataset.e){S.edit=true;odswiez()}}
   else if(b.id=='ed'){S.edit=!S.edit;odswiez()}
   else if(b.id=='cz'){S.moj=[];zapisz();odswiez()}});
@@ -248,7 +258,7 @@ $('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   odswiez();const n=d.i?`#kol [data-i="${d.i}"]`:d.s?`#sym [data-s="${d.s}"]`:d.l?`#log [data-l="${d.l}"]`:'#kol button';document.querySelector(n).focus({preventScroll:true})});
 $('min').addEventListener('input',e=>{S.min=+e.target.value;odswiez()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.tab;filtry();document.querySelector(`#tabs [data-tab="${S.tab}"]`).focus({preventScroll:true})}});
-$('mode').addEventListener('click',e=>{const t=e.target.closest('button')?.dataset.t;if(t){S.tryb=t;odswiez();document.querySelector(`#mode [data-t="${t}"]`).focus({preventScroll:true})}});
+$('mode').addEventListener('click',e=>{const t=e.target.closest('button')?.dataset.t;if(t){S.tryb=t;if(t=='mix')S.mix=true;if(t=='reg')S.mix=false;odswiez();document.querySelector(`#mode [data-t="${t}"]`).focus({preventScroll:true})}});
 
 function wyniki(){
   const l=KEYS.filter(pasuje);
@@ -267,7 +277,7 @@ function regiony(){
   const w=a=>[...S.sort].reduce((s,i)=>s+a[+i],0);
   const l=REGIONY.map(r=>[r[0],r[1],REGAVG[r[0]]]);l.push(['swiat','Cały świat',SWIAT]);if(S.moj.length)l.push(['moj','Mój region',srednia(S.moj)]);
   l.sort((a,b)=>w(b[2])-w(a[2]));
-  $('reg').innerHTML=l.map(([id,n,a])=>`<button data-w="${id}" aria-pressed="${S.wid==id}"${id=='swiat'||id=='moj'?' class="ww"':''}><span>${n}</span><span class="st">${[...S.sort].map(Number).concat(KOL.map((_,i)=>i).filter(i=>!S.sort.includes(i))).map(i=>a[i]>.05?`<i style="width:${a[i]}%;background:${HEX[i]}" title="${KOL[i]} ${pr(a[i])}"></i>`:'').join('')}</span><b class="num">${pr(w(a))}</b></button>`).join('');
+  $('reg').innerHTML=l.map(([id,n,a])=>`<button data-w="${id}" aria-pressed="${S.wid==id}"${id=='swiat'||id=='moj'?' class="ww"':''}><span class="nz"><span class="sw" title="Po zmieszaniu" style="background:${id=='moj'?mieszaj(S.moj):id=='swiat'?mieszaj(KEYS):REGMIX[id]}"></span>${n}</span><span class="st">${[...S.sort].map(Number).concat(KOL.map((_,i)=>i).filter(i=>!S.sort.includes(i))).map(i=>a[i]>.05?`<i style="width:${a[i]}%;background:${HEX[i]}" title="${KOL[i]} ${pr(a[i])}"></i>`:'').join('')}</span><b class="num">${pr(w(a))}</b></button>`).join('');
 }
 $('reg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){wybierz(b.dataset.w,true);doGory()}});
 {const g=[['Świat',KEYS],...KONT.map(k=>[k,kont(k)])];
@@ -297,7 +307,10 @@ const wzory={};function wzor(id){ // ukośne pasy o szerokościach równych udzi
   if(wzory[id])return wzory[id];const c=document.createElement('canvas');c.width=512;c.height=8;const g=c.getContext('2d');let x=0;
   for(const[v,i]of paski(REGAVG[id])){g.fillStyle=HEX[i];g.fillRect(x,0,v*5.12+1,8);x+=v*5.12}
   return wzory[id]=cx.createPattern(c,'repeat')}
-function rysuj(){plan=0;const[s,ox,oy]=tx();
+// jednolity kolor państwa na mapie: dominujący albo zmieszany kolor regionu
+let mojMix='';
+const pelny=k=>S.tryb!='mix'?HEX[KRAJE[k].c.indexOf(Math.max(...KRAJE[k].c))]:mojMix&&S.moj.includes(k)?mojMix:REGMIX[regOf[k][0]];
+function rysuj(){mojMix=S.wid=='moj'?mieszaj(S.moj):'';plan=0;const[s,ox,oy]=tx();
   const lad=ciemny?'#43555f':'#c3d0d5',kr=ciemny?'#1a252b':'#ffffff';
   cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,vw,vh);cx.imageSmoothingQuality='high';
   const M=()=>cx.setTransform(dpr*s,0,0,dpr*s,dpr*ox,dpr*oy);M();
@@ -309,7 +322,7 @@ function rysuj(){plan=0;const[s,ox,oy]=tx();
       if(!ok){cx.fillStyle=lad;cx.fill(p)}
       else if(S.tryb=='flagi'&&img.complete&&img.naturalWidth){cx.save();cx.clip(p);cx.drawImage(img,fx*320+1,fy*214+1,fw-2,fh-2,b[0],b[1],b[2]-b[0],b[3]-b[1]);cx.restore()}
       else if(S.tryb=='reg'){const w=wzor(regOf[k][0]);w.setTransform(new DOMMatrix().scale(1/s).rotate(-45).scale(26/512,1));cx.fillStyle=w;cx.fill(p)}
-      else{cx.fillStyle=HEX[KRAJE[k].c.indexOf(Math.max(...KRAJE[k].c))];cx.fill(p)}
+      else{cx.fillStyle=pelny(k);cx.fill(p)}
       cx.lineWidth=.6/s;cx.strokeStyle=ok?(ciemny?'#0d1418':'#33434b'):kr;cx.stroke(p);
     }}
   const zazn=KRAJE[S.wid]?[S.wid]:S.wid=='swiat'?[]:widok(S.wid)[1];
@@ -322,7 +335,7 @@ function rysuj(){plan=0;const[s,ox,oy]=tx();
     if(!ok){cx.fillStyle=lad;cx.fill()}
     else if(S.tryb=='flagi'&&img.complete&&img.naturalWidth){cx.clip();const[a,b,w,h]=KRAJE[k].f,z=2*r/Math.min(w,h);cx.drawImage(img,a*320,b*214,w,h,x-w*z/2,y-h*z/2,w*z,h*z)}
     else if(S.tryb=='reg'){const w=wzor(regOf[k][0]);w.setTransform(new DOMMatrix().rotate(-45).scale(26/512,1));cx.fillStyle=w;cx.fill()}
-    else{cx.fillStyle=HEX[KRAJE[k].c.indexOf(Math.max(...KRAJE[k].c))];cx.fill()}
+    else{cx.fillStyle=pelny(k);cx.fill()}
     cx.restore();cx.beginPath();cx.arc(x,y,q,0,7);cx.lineWidth=k==hov||zazn.includes(k)?2:1;cx.strokeStyle=ok?(ciemny?'#fff':'#14191c'):kr;cx.stroke()}
 }
 const prom=()=>Math.min(11,(vw<600?1.5:2.6)+vw/500+V.k*(vw<600?.8:.55));
