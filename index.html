@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>Kolory flag świata</title>
+<meta name="description" content="Mapa kolorów i symboli na flagach 197 państw. Zaznacz kolory, zobacz pasujące państwa i średnią flagę każdego regionu.">
+<meta property="og:type" content="website"><meta property="og:locale" content="pl_PL"><meta property="og:title" content="Kolory flag świata">
+<meta property="og:description" content="Mapa kolorów i symboli na flagach 197 państw. Zaznacz kolory, zobacz pasujące państwa i średnią flagę każdego regionu."><meta property="og:url" content="https://piotr-sobieraj.github.io/kolory-flag/"><meta property="og:image" content="https://piotr-sobieraj.github.io/kolory-flag/podglad.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231f3f98'/%3E%3Crect y='10' width='32' height='12' fill='%23fff'/%3E%3Crect width='32' height='10' fill='%23d3222a'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400..700;112,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12191d);--ink:light-dark(#14191c,#eef2f3);--mut:light-dark(#56636a,#a3b1b8);--line:light-dark(#d5dcdf,#33424a);--sea:light-dark(#9fb4bd,#2a3a43);--soft:light-dark(#eef2f3,#1d282e);--on:light-dark(#14191c,#eef2f3);--onink:light-dark(#fff,#12191d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;font-stretch:112%;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(24px,3.2vw,34px)}h3{margin:0;font-size:20px;line-height:1.2}p{margin:0;max-width:68ch}
+.w{padding-inline:max(16px,calc((100vw - 1240px)/2))}
+button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--ink)}:focus-visible{outline:3px solid #2f7fe0;outline-offset:2px}
+button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.sw{display:inline-block;width:18px;height:18px;border-radius:3px;box-shadow:inset 0 0 0 1px #0004,0 0 0 1px #fff3;flex:none}
+.fl{display:inline-block;flex:none;background-image:url(flagi.webp);background-repeat:no-repeat;outline:1px solid #0003;outline-offset:-1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding-block:26px 18px;display:grid;gap:10px}
+h1{font-size:clamp(30px,4.4vw,50px);max-width:22ch}
+#ctl{padding-block:4px 14px;display:grid;gap:12px}
+#ctl button{display:flex;gap:8px;align-items:center}
+#ctl small{font-size:14px;opacity:.75}
+.lab{font-weight:600;flex-basis:100%;font-size:15px}
+#sym button{min-height:40px;padding:4px 10px;font-size:15px}
+.rng{display:flex;gap:10px;align-items:center;font-size:15px}.rng input{width:150px;accent-color:var(--ink);height:44px}
+</style>
+<header class="w" id="gora"><h1>Czerwień i biel to trzy czwarte Europy Środkowej</h1>
+<p>Uśrednione flagi 197 państw: ile powierzchni zajmuje każdy kolor, gdzie dominuje i jakie symbole się na nich powtarzają. Zaznacz kolory, a mapa zostawi tylko te państwa, które mają je na fladze.</p></header>
+<div id="app">
+<section id="ctl" class="w" aria-label="Filtry">
+<div class="row" id="kol"><span class="lab">Kolory na fladze</span></div>
+<div class="row" id="opc"><div class="row" id="log" role="group" aria-label="Jak łączyć wybór"></div>
+<label class="rng" for="min">Kolor zajmuje co najmniej <input id="min" type="range" min="1" max="60" value="1"><b class="num" id="minv">1%</b></label></div>
+<div class="row" id="sym"><span class="lab">Symbole</span></div>
+</section>
+<style>
+#stage{background:var(--sea);display:grid;grid-template-columns:minmax(0,1fr) 380px;align-items:stretch}
+#mapb{position:relative;min-height:420px}
+#map{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:pan-y}
+#mode{position:absolute;left:16px;top:14px;display:flex;flex-wrap:wrap;gap:6px;right:70px}
+#zoom{position:absolute;right:14px;top:14px;display:grid;gap:6px}#zoom button{width:44px;padding:0;font-size:22px;line-height:1}
+#res{position:absolute;left:16px;bottom:14px;background:var(--bg);padding:8px 12px;border-radius:6px;font-size:15px;max-width:calc(100% - 32px)}
+#res:empty{display:none}
+#plot{position:absolute;inset:0}
+#tip{position:absolute;pointer-events:none;background:var(--bg);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.35;display:none;gap:10px;align-items:center;box-shadow:0 3px 14px #0005;max-width:270px;z-index:2}
+#pan{background:var(--bg);padding:18px 20px;display:grid;gap:14px;align-content:start;border-block:1px solid var(--line)}
+#pan select{width:100%;font-weight:600}
+.avg{display:flex;flex-direction:column;aspect-ratio:8/5;width:100%;box-shadow:inset 0 0 0 1px #0003;outline:1px solid var(--line)}
+.avg i{display:block;min-height:0}
+.bars{display:grid;grid-template-columns:18px auto minmax(0,1fr) auto;gap:5px 8px;align-items:center;font-size:15px}
+.trk{height:12px;background:var(--soft);position:relative}.trk i{display:block;height:100%;box-shadow:inset 0 0 0 1px #0004}
+.trk b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.fls{display:flex;flex-wrap:wrap;gap:6px}.fls button{padding:4px;min-height:0;border:0;background:none;border-radius:3px;line-height:0}.fls button:hover{background:var(--line)}
+.mut{color:var(--mut);font-size:14px}
+#stage+#hits{padding-block:16px 6px}
+@media(max-width:1000px){#stage{grid-template-columns:minmax(0,1fr) 320px}}
+</style>
+<section id="stage"><div id="mapb"><div id="plot"><canvas id="map" role="img" aria-label="Mapa świata z flagami. Państwa można też wybierać z listy flag obok i pod mapą."></canvas></div>
+<div id="mode" role="group" aria-label="Widok mapy"></div>
+<div id="zoom"><button id="zi" aria-label="Przybliż">+</button><button id="zo" aria-label="Oddal">−</button><button id="zr" aria-label="Cały świat" style="font-size:13px">Świat</button></div>
+<div id="res" aria-live="polite"></div><div id="tip"></div>
+<div id="tabs" role="group" aria-label="Co wybierasz"></div></div>
+<div id="pan"></div></section>
+<section id="hits" class="w"></section></div>
+<style>
+.tel,.tel-f,#tabs{display:none}
+.band{padding-block:clamp(30px,4.5vw,60px);display:grid;gap:18px}
+#reg{display:grid;gap:3px}
+#reg button{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 52px;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:3px 6px;min-height:40px;border-radius:4px;width:100%}
+#reg button:hover{background:var(--soft)}#reg button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+.st{display:flex;height:26px;outline:1px solid var(--line)}.st i{height:100%}
+#reg .ww{font-weight:700}#reg b{text-align:right}
+#tab{background:var(--soft)}
+.scroll{overflow-x:auto}table{border-collapse:separate;border-spacing:3px;width:100%;min-width:640px}
+th{font-weight:600;text-align:left;font-size:15px;padding:4px 6px}thead th{text-align:center}thead th:first-child{text-align:left}
+td{padding:0;text-align:center}td button{width:100%;border:0;border-radius:3px;padding:4px}
+tbody th{white-space:nowrap}
+#hits .opis{margin-bottom:8px}#not p+p{margin-top:10px}#not summary{cursor:pointer;margin-bottom:14px}#not summary h2{display:inline}
+/* ---------- TELEFON: jedna kolumna, mapa na górze i przyklejona, sterowanie pod kciukiem ---------- */
+@media(max-width:760px){
+.tel{display:block}.tel-f{display:flex}.w{padding-inline:16px}
+#gora{padding-block:14px 10px}h1{font-size:clamp(23px,6.4vw,32px);max-width:none}#gora p{display:none}
+h2{font-size:24px}button,select{min-height:48px}
+#app{display:grid;grid-template-columns:minmax(0,1fr);scroll-margin-top:0}
+#stage,#ctl{display:contents}
+#mapb{order:1;position:sticky;top:0;z-index:5;min-height:0;background:var(--bg);display:grid;box-shadow:0 1px 0 var(--line)}
+#plot{position:relative;inset:auto;height:clamp(236px,61vw,350px);background:var(--sea)}
+#mode{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:var(--soft)}
+#mode button{border:0;border-radius:0;background:none;min-height:44px;padding:4px;font-size:15px}
+#mode button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+.dl{display:none}
+#zoom{right:auto;left:10px;top:calc(clamp(236px,61vw,350px) - 54px);display:flex;gap:6px}#zoom #zr{width:auto;padding:0 12px;font-size:15px!important}
+#res{display:none}
+#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#tabs button{border:0;border-radius:0;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;min-height:48px;padding:4px}
+#tabs button[aria-pressed=true]{background:none;color:var(--ink);border-bottom-color:var(--ink)}
+#hits{order:2;padding-block:12px 4px!important}
+#kol,#sym,#opc,#pan{order:3}#opc{order:4}
+#app[data-tab=kol] #sym,#app[data-tab=kol] #pan,#app[data-tab=sym] #kol,#app[data-tab=sym] #pan,#app[data-tab=sym] .rng,#app[data-tab=reg] #kol,#app[data-tab=reg] #sym,#app[data-tab=reg] #opc{display:none}
+#kol .lab,#sym .lab,#wycz{display:none!important}
+#kol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:8px 16px 12px}
+#kol button{display:grid;justify-items:center;align-content:start;gap:3px;padding:8px 2px 6px;font-size:14px;line-height:1.2;border-width:2px}
+#kol .sw{width:100%;max-width:58px;height:26px}#kol small{font-size:13px}
+#sym{padding:8px 16px 12px}#sym button{min-height:48px;font-size:16px;padding:6px 12px}
+#opc{padding:0 16px 14px;gap:6px}#log{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;width:100%}
+#log button{justify-content:center;border-radius:0;font-size:15px;padding:4px;margin-left:-1px;line-height:1.15}#log button:first-child{border-radius:6px 0 0 6px;margin:0}#log button:last-child{border-radius:0 6px 6px 0}
+.rng{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;gap:0 10px;margin-top:8px}.rng input{grid-column:1/-1;grid-row:2;width:100%;height:48px;margin:0}.rng b{grid-column:2;grid-row:1}
+.kar{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-16px;padding:3px 16px;scroll-padding-inline:16px;scrollbar-width:none}.kar>*{flex:none;scroll-snap-align:start}
+#hits .fls{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:12px;gap:2px;scrollbar-width:none}#hits .fls button{flex:none}
+.fls button{padding:8px 4px}
+.stan{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px;min-height:44px}.stan button{flex:none;min-height:44px}
+#hits{min-height:112px}#hits .opis:not(.pusto),#app[data-tab=reg] #hits{display:none}
+#pan{border:0;padding:8px 16px 18px;gap:14px}.avg{aspect-ratio:auto;height:104px;max-width:none}#pan>button,#pan .row button{width:100%}
+.bars{font-size:16px;gap:9px 8px}.trk{height:16px}
+#sortr label{flex-basis:100%}#sortr select{width:100%}
+#reg{gap:2px;margin-inline:-6px}#reg button{grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:7px 6px}#reg .st{grid-row:2;grid-column:1/-1;height:20px}
+#reg:not(.all) button:nth-child(n+9):not([aria-pressed=true]){display:none}
+#wiecej{width:100%}
+#tab .scroll{display:none}#kont{margin-bottom:12px}
+#tl button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;width:100%;border:0;background:none;text-align:left;padding:7px 0;min-height:52px}#tl .trk{grid-column:1/-1;background:var(--bg);height:14px}#tl .trk i{background:#d3222a}
+#stopka{border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}#stopka a{display:block;padding:15px 16px;border-bottom:1px solid var(--line);color:inherit;font-weight:600;text-decoration:none}
+}
+@media(max-width:760px) and (max-height:560px){#mapb{position:relative}}
+@media(min-width:761px){.sl{display:none}}
+</style>
+<section class="band w" id="regiony"><h2>Region po regionie: jaka byłaby ich wspólna flaga</h2>
+<div class="row" id="sortr"><label for="sort">Uporządkuj według koloru</label><select id="sort"></select></div>
+<div id="reg"></div><button id="wiecej" class="tel"></button></section>
+<section class="band w" id="tab"><h2>Gwiazda jest najczęstsza na świecie, ale w Europie wyprzedza ją krzyż</h2>
+<p>Odsetek flag z danym symbolem. Wybierz pole, żeby zobaczyć te państwa na mapie.</p>
+<div class="tel"><div id="kont" class="kar" role="group" aria-label="Kontynent"></div><div id="tl"></div></div>
+<div class="scroll"><table id="t"></table></div></section>
+<section class="band w" id="not"><details id="det"><summary><h2>Jak to policzone</h2></summary><div>
+<p>Udziały kolorów pochodzą z pikseli flag narysowanych w ich urzędowych proporcjach. Każdy piksel trafił do jednego z ośmiu kolorów; brązy, szarości i fiolety z herbów to „inne”. Średnia regionu liczy każdą flagę tak samo, bez względu na wielkość państwa.</p>
+<p>Bordo (Katar, Łotwa) jest liczone jako czerwony, złoto jako żółty. Granica między niebieskim a błękitnym jest umowna: zdecydował odcień, a przy Estonii, Gabonie i Komorach oficjalna nazwa koloru.</p>
+<p>Symbole oznaczone są ręcznie, razem z drobnymi elementami herbów, dlatego np. Chorwacja ma półksiężyc i gwiazdę. Union Jack liczy się też jako krzyż.</p>
+<p>Zbiór to 193 państwa ONZ oraz Kosowo, Palestyna, Tajwan i Watykan. Afganistan ma trójkolorową flagę używaną w ONZ, nie flagę talibów. Terytoria zależne (np. Grenlandia) są szare. Podział na regiony jest umowny.</p>
+<p class="mut">Rysunki flag: <a href="https://github.com/hampusborgos/country-flags">country-flags</a> (Wikimedia, domena publiczna), z poprawioną flagą Syrii i Sudanu Południowego. Granice: <a href="https://github.com/topojson/world-atlas">Natural Earth 1:50m</a>; Krym pokazany jako część Ukrainy.</p></div></details></section>
+<nav class="tel" id="stopka" aria-label="Części strony"><a href="#gora">Mapa i kolory</a><a href="#regiony">Porównanie regionów</a><a href="#tab">Symbole na kontynentach</a></nav>
+<script src="dane.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), KEYS=Object.keys(KRAJE);
+const KOL=['czerwony','biały','niebieski','błękitny','zielony','żółty','pomarańczowy','czarny','inne'];
+const HEX=['#d3222a','#ffffff','#1f3f98','#5fb2e4','#12894a','#fcc917','#f07d1a','#17181a','#8c7b6c'];
+const SYM={G:'gwiazda',H:'herb lub godło',Z:'zwierzę',R:'roślina',K:'krzyż',P:'półksiężyc',N:'napis',S:'słońce',C:'koło',B:'broń lub narzędzia',W:'korona',U:'Union Jack',D:'budowla',O:'ornament',M:'mapa kraju','-':'bez symbolu'};
+const KONT=['Europa','Azja','Afryka','Ameryka','Oceania'];
+const MOJ=['PL','CZ','DE','AT','RU','SE'];
+// etykieta długa (komputer) i krótka (telefon)
+const dk=(d,k)=>`<span class="dl">${d}</span><span class="sl">${k}</span>`;
+const TRYB={flagi:'Flagi',dom:dk('Kolor dominujący','Dominujący'),reg:dk('Średnia regionu','Średnia')};
+const LOG={i:dk('Mają wszystkie wybrane','Wszystkie'),lub:dk('Mają dowolny z wybranych','Dowolny'),tylko:dk('Tylko wybrane kolory','Tylko te')};
+const TABS={kol:'Kolory',sym:'Symbole',reg:'Region'};
+const tel=matchMedia('(max-width:760px)');
+const S={kol:[],sym:[],log:'i',min:1,tryb:'flagi',wid:'eu-sr',edit:false,moj:MOJ.slice(),sort:'01',tab:'kol',kont:0};
+try{const m=JSON.parse(localStorage.getItem('flagi-moj'));if(Array.isArray(m))S.moj=m.filter(k=>KRAJE[k])}catch(e){}
+
+// ---------- obliczenia ----------
+const ma=(k,s)=>s=='-'?!KRAJE[k].s:KRAJE[k].s.includes(s);
+const srednia=l=>KOL.map((_,i)=>l.length?l.reduce((a,k)=>a+KRAJE[k].c[i],0)/l.length:0);
+const kont=n=>REGIONY.filter(r=>r[2]==n).flatMap(r=>r[3]);
+const regOf={};REGIONY.forEach(r=>r[3].forEach(k=>regOf[k]=r));
+const SWIAT=srednia(KEYS);
+const REGAVG=Object.fromEntries(REGIONY.map(r=>[r[0],srednia(r[3])]));
+function widok(id){ // region: [nazwa, lista państw]
+  if(id=='swiat')return['Cały świat',KEYS];
+  if(id=='moj')return['Mój region',S.moj];
+  if(id.startsWith('k:'))return[id.slice(2),kont(id.slice(2))];
+  const r=REGIONY.find(r=>r[0]==id);return[r[1],r[3]];
+}
+const pr=v=>v>0&&v<1?'<1%':Math.round(v)+'%';
+function pasuje(k){
+  const c=KRAJE[k].c,has=i=>c[i]>=S.min;
+  if(S.kol.length){
+    if(S.log=='lub'){if(!S.kol.some(has))return false}
+    else if(!S.kol.every(has))return false;
+    if(S.log=='tylko'&&c.some((v,i)=>v>=1&&!S.kol.includes(i)))return false;
+  }
+  if(S.sym.length&&!(S.log=='lub'?S.sym.some(s=>ma(k,s)):S.sym.every(s=>ma(k,s))))return false;
+  return true;
+}
+const filtr=()=>S.kol.length||S.sym.length;
+
+// ---------- drobne elementy ----------
+function flaga(k,h){const[x,y,w,g]=KRAJE[k].f,z=h/g;
+  return `<span class="fl" style="width:${(w*z).toFixed(1)}px;height:${h}px;background-size:${4480*z}px auto;background-position:${-x*320*z}px ${-y*214*z}px"></span>`}
+const listaFlag=(l,h)=>`<div class="fls">${l.map(k=>`<button data-k="${k}" title="${KRAJE[k].n}" aria-label="${KRAJE[k].n}">${flaga(k,h)}</button>`).join('')}</div>`;
+const paski=(a,kier)=>a.map((v,i)=>[v,i]).filter(x=>x[0]>.05).sort((p,q)=>kier?p[1]-q[1]:q[0]-p[0]);
+const slupki=(a,ile)=>`<div class="bars">${paski(a).filter(x=>x[0]>=.3).map(([v,i])=>`<span class="sw" style="background:${HEX[i]}"></span><span>${KOL[i]}</span><span class="trk"><i style="width:${v}%;background:${HEX[i]}"></i><b style="left:${SWIAT[i]}%"></b></span><span class="num"><strong>${pr(v)}</strong>${ile?` <span class="mut">${ile(i)}</span>`:''}</span>`).join('')}</div>`;
+
+// ---------- panel ----------
+function panel(){
+  const kraj=KRAJE[S.wid], opt=(v,n)=>`<option value="${v}"${v==S.wid?' selected':''}>${n}</option>`;
+  let h=`<select id="wyb" aria-label="Region">${kraj?`<option selected value="${S.wid}">${kraj.n}</option>`:''}${opt('swiat','Cały świat')}${opt('moj','Mój region')}${KONT.map(k=>{const r=REGIONY.filter(r=>r[2]==k);return`<optgroup label="${k}">${r.length>1?opt('k:'+k,k+' (cała)'):''}${r.map(r=>opt(r[0],r[1])).join('')}</optgroup>`}).join('')}</select>`;
+  if(kraj){
+    const r=regOf[S.wid],pod=KEYS.filter(k=>k!=S.wid).map(k=>[k,KRAJE[k].c.reduce((a,v,i)=>a+Math.abs(v-kraj.c[i]),0)]).sort((a,b)=>a[1]-b[1]).slice(0,6).map(x=>x[0]);
+    h+=`<div class="row" style="gap:14px">${flaga(S.wid,120)}</div><h3>${kraj.n}</h3>${slupki(kraj.c)}
+    <p class="mut">Kreska: średnia światowa.</p>
+    <p><strong>Symbole:</strong> ${kraj.s?[...kraj.s].map(s=>SYM[s]).join(', '):'brak'}</p>
+    <div><p class="mut" style="margin-bottom:6px">Najbliższy rozkład kolorów</p>${listaFlag(pod,28)}</div>
+    <button data-w="${r[0]}">Pokaż region: ${r[1]}</button>`;
+  }else{
+    const[n,l]=widok(S.wid),a=srednia(l);
+    h+=`<div class="avg" role="img" aria-label="Średnia flaga: ${n}">${paski(a).map(([v,i])=>`<i style="flex:${v} 0 0;background:${HEX[i]}"></i>`).join('')}</div>
+    <div><h3>Średnia flaga: ${n}</h3><p class="mut">Procent powierzchni, a obok liczba flag z tym kolorem (z ${l.length}). Kreska: średnia światowa.</p></div>
+    ${l.length?slupki(a,i=>`${l.filter(k=>KRAJE[k].c[i]>=1).length} fl.`):'<p>Region jest pusty. Klikaj państwa na mapie, żeby je dodać.</p>'}
+    ${l.length<60?listaFlag(l,26):''}`;
+    if(S.wid=='moj')h+=`<div class="row"><button id="ed" aria-pressed="${S.edit}">${S.edit?'Gotowe':'Dodawaj i usuwaj państwa na mapie'}</button>${S.edit?'<button id="cz">Wyczyść</button><p class="tel mut">Dotykaj państw na mapie, żeby je dodać lub usunąć. Dwoma palcami przybliżysz.</p>':''}</div>`;
+    else h+=`<button data-w="moj" data-e="1">Ułóż własny region</button>`;
+  }
+  $('pan').innerHTML=h;
+}
+$('pan').addEventListener('change',e=>{if(e.target.id=='wyb')wybierz(e.target.value,true)});
+$('pan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k)wybierz(b.dataset.k,true);
+  else if(b.dataset.w){wybierz(b.dataset.w,!b.dataset.e||tel.matches);if(b.dataset.e){S.edit=true;odswiez()}}
+  else if(b.id=='ed'){S.edit=!S.edit;odswiez()}
+  else if(b.id=='cz'){S.moj=[];zapisz();odswiez()}});
+function zapisz(){try{localStorage.setItem('flagi-moj',JSON.stringify(S.moj))}catch(e){}}
+const doGory=()=>$(tel.matches?'app':'stage').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+function wybierz(id,zoom){S.wid=id;S.tab='reg';if(id!='moj')S.edit=false;if(zoom)doRegionu(id);odswiez()}
+
+// ---------- filtry ----------
+function filtry(){
+  $('kol').innerHTML='<span class="lab">Kolory na fladze</span>'+KOL.slice(0,8).map((n,i)=>`<button data-i="${i}" aria-pressed="${S.kol.includes(i)}"><span class="sw" style="background:${HEX[i]}"></span><span>${n.replace("ńcz","ń&shy;cz")}</span> <small class="num">${KEYS.filter(k=>KRAJE[k].c[i]>=S.min).length}</small></button>`).join('')+(filtr()?'<button id="wycz">Wyczyść filtry</button>':'');
+  $('sym').innerHTML='<span class="lab">Symbole</span>'+Object.keys(SYM).map(s=>`<button data-s="${s}" aria-pressed="${S.sym.includes(s)}">${SYM[s]} <small class="num">${KEYS.filter(k=>ma(k,s)).length}</small></button>`).join('');
+  $('log').innerHTML=Object.keys(LOG).map(l=>`<button data-l="${l}" aria-pressed="${S.log==l}">${LOG[l]}</button>`).join('');
+  $('mode').innerHTML=Object.keys(TRYB).map(t=>`<button data-t="${t}" aria-pressed="${S.tryb==t}">${TRYB[t]}</button>`).join('');
+  $('app').dataset.tab=S.tab;
+  $('tabs').innerHTML=Object.keys(TABS).map(t=>{const n=t=='kol'?S.kol.length:t=='sym'?S.sym.length:0;return`<button data-tab="${t}" aria-pressed="${S.tab==t}">${TABS[t]}${n?` (${n})`:''}</button>`}).join('');
+  $('minv').textContent=S.min+'%';$('min').value=S.min;
+}
+const przel=(l,x)=>l.includes(x)?l.filter(y=>y!==x):[...l,x];
+$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.i)S.kol=przel(S.kol,+d.i);else if(d.s)S.sym=przel(S.sym,d.s);else if(d.l)S.log=d.l;else if(b.id=='wycz'){S.kol=[];S.sym=[]}
+  odswiez();const n=d.i?`#kol [data-i="${d.i}"]`:d.s?`#sym [data-s="${d.s}"]`:d.l?`#log [data-l="${d.l}"]`:'#kol button';document.querySelector(n).focus({preventScroll:true})});
+$('min').addEventListener('input',e=>{S.min=+e.target.value;odswiez()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.tab;filtry();document.querySelector(`#tabs [data-tab="${S.tab}"]`).focus({preventScroll:true})}});
+$('mode').addEventListener('click',e=>{const t=e.target.closest('button')?.dataset.t;if(t){S.tryb=t;odswiez();document.querySelector(`#mode [data-t="${t}"]`).focus({preventScroll:true})}});
+
+function wyniki(){
+  const l=KEYS.filter(pasuje);
+  $('res').innerHTML=S.edit?'Klikaj państwa, żeby dodać je do swojego regionu lub usunąć.':filtr()?`Pasuje <strong>${l.length}</strong> z ${KEYS.length} państw`:'';
+  // telefon: pasek flag ma stałą wysokość, żeby przyciski nie uciekały spod palca
+  if(!filtr()){$('hits').innerHTML=`<div class="tel"><div class="stan"><span class="mut">Wybierz kolor albo dotknij mapy</span></div>${listaFlag(KEYS,32)}</div>`;return}
+  const opis=[...S.kol.map(i=>KOL[i]),...S.sym.map(s=>SYM[s])].join(S.log=='lub'?' lub ':' + ');
+  $('hits').innerHTML=`<div class="stan tel-f"><span><strong>${l.length}</strong> z ${KEYS.length} państw</span><button data-x="1">Wyczyść filtry</button></div><p class="opis${l.length?'':' pusto'}"><strong>${opis}:</strong> ${l.length?'':'żadna flaga nie pasuje. Odznacz coś albo zmniejsz wymagany udział.'}</p>${listaFlag(l,32)}`;
+}
+$('hits').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){S.kol=[];S.sym=[];odswiez()}else wybierz(b.dataset.k,true)});
+
+// ---------- regiony i symbole ----------
+$('sort').innerHTML=`<option value="01">czerwony + biały</option>`+KOL.slice(0,8).map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+$('sort').addEventListener('change',e=>{S.sort=e.target.value;regiony()});
+function regiony(){
+  const w=a=>[...S.sort].reduce((s,i)=>s+a[+i],0);
+  const l=REGIONY.map(r=>[r[0],r[1],REGAVG[r[0]]]);l.push(['swiat','Cały świat',SWIAT]);if(S.moj.length)l.push(['moj','Mój region',srednia(S.moj)]);
+  l.sort((a,b)=>w(b[2])-w(a[2]));
+  $('reg').innerHTML=l.map(([id,n,a])=>`<button data-w="${id}" aria-pressed="${S.wid==id}"${id=='swiat'||id=='moj'?' class="ww"':''}><span>${n}</span><span class="st">${[...S.sort].map(Number).concat(KOL.map((_,i)=>i).filter(i=>!S.sort.includes(i))).map(i=>a[i]>.05?`<i style="width:${a[i]}%;background:${HEX[i]}" title="${KOL[i]} ${pr(a[i])}"></i>`:'').join('')}</span><b class="num">${pr(w(a))}</b></button>`).join('');
+}
+$('reg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){wybierz(b.dataset.w,true);doGory()}});
+{const g=[['Świat',KEYS],...KONT.map(k=>[k,kont(k)])];
+$('t').innerHTML=`<thead><tr><th>Symbol</th>${g.map(x=>`<th>${x[0]}</th>`).join('')}</tr></thead><tbody>${Object.keys(SYM).map(s=>`<tr><th scope="row">${SYM[s]}</th>${g.map(([n,l],j)=>{const m=l.filter(k=>ma(k,s)).length,p=100*m/l.length;return`<td><button data-s="${s}" data-g="${j?(n=='Oceania'?'oc':'k:'+n):'swiat'}" aria-label="${SYM[s]}, ${n}: ${m} z ${l.length}" title="${m} z ${l.length}" class="num" style="background:color-mix(in srgb,#d3222a ${Math.min(100,Math.round(p*1.5))}%,var(--bg));${p>38?'color:#fff':''}">${m?pr(p):'·'}</button></td>`}).join('')}</tr>`).join('')}</tbody>`;}
+function symbole(){ // telefon: jeden kontynent naraz, słupki na wspólnej osi
+  const g=[['Świat',KEYS],...KONT.map(k=>[k,kont(k)])],[n,l]=g[S.kont];
+  $('kont').innerHTML=g.map((x,i)=>`<button data-c="${i}" aria-pressed="${i==S.kont}">${x[0]}</button>`).join('');
+  $('tl').innerHTML=Object.keys(SYM).map(s=>[s,l.filter(k=>ma(k,s)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([s,m])=>`<button data-s="${s}" data-g="${S.kont?(n=='Oceania'?'oc':'k:'+n):'swiat'}"><span>${SYM[s]}</span><span class="num"><strong>${pr(100*m/l.length)}</strong> <span class="mut">${m} fl.</span></span><span class="trk"><i style="width:${100*m/l.length}%"></i></span></button>`).join('');
+}
+$('kont').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=$('kont').scrollLeft;S.kont=+b.dataset.c;symbole();$('kont').scrollLeft=x;document.querySelector(`#kont [data-c="${S.kont}"]`).focus({preventScroll:true})});
+$('tl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.kol=[];S.sym=[b.dataset.s];wybierz(b.dataset.g,true);doGory()});
+$('wiecej').textContent=`Pokaż wszystkie regiony (${REGIONY.length+2})`;
+$('wiecej').addEventListener('click',()=>{const a=$('reg').classList.toggle('all');$('wiecej').textContent=a?'Pokaż mniej':`Pokaż wszystkie regiony (${REGIONY.length+2})`});
+$('det').open=!tel.matches;
+$('t').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.kol=[];S.sym=[b.dataset.s];wybierz(b.dataset.g,true);doGory()});
+
+// ---------- mapa ----------
+const cv=$('map'),cx=cv.getContext('2d'),img=new Image();
+const P={};for(const k of KEYS)P[k]=KRAJE[k].g.map(([d,b])=>({p:new Path2D(d),b}));
+const terp=new Path2D(TERYT);
+let vw=0,vh=0,dpr=1,V={k:1,x:0,y:0},base=1,ciemny=false,plan=0,hov=null;
+const hit=document.createElement('canvas').getContext('2d');
+function baza(){base=Math.min(vw/BOX[2],vh/BOX[3])}
+function ogranicz(){V.k=Math.max(1,Math.min(40,V.k));const s=base*V.k,mx=Math.max(0,BOX[2]/2-vw/2/s),my=Math.max(0,BOX[3]/2-vh/2/s);V.x=Math.max(-mx,Math.min(mx,V.x));V.y=Math.max(-my,Math.min(my,V.y));cv.style.touchAction=V.k>1.02?'none':'pan-y';$('zr').hidden=tel.matches&&V.k<1.02}
+const tx=()=>{const s=base*V.k;return[s,vw/2-(BOX[0]+BOX[2]/2+V.x)*s,vh/2-(BOX[1]+BOX[3]/2+V.y)*s]};
+const wzory={};function wzor(id){ // ukośne pasy o szerokościach równych udziałom kolorów
+  if(wzory[id])return wzory[id];const c=document.createElement('canvas');c.width=512;c.height=8;const g=c.getContext('2d');let x=0;
+  for(const[v,i]of paski(REGAVG[id])){g.fillStyle=HEX[i];g.fillRect(x,0,v*5.12+1,8);x+=v*5.12}
+  return wzory[id]=cx.createPattern(c,'repeat')}
+function rysuj(){plan=0;const[s,ox,oy]=tx();
+  const lad=ciemny?'#43555f':'#c3d0d5',kr=ciemny?'#1a252b':'#ffffff';
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,vw,vh);cx.imageSmoothingQuality='high';
+  const M=()=>cx.setTransform(dpr*s,0,0,dpr*s,dpr*ox,dpr*oy);M();
+  cx.fillStyle=lad;cx.fill(terp);cx.lineJoin='round';
+  const f=filtr(),czl=S.wid=='moj'?new Set(S.moj):null,male=[];
+  for(const k of KEYS){const ok=S.edit?czl.has(k):(!f||pasuje(k)),[fx,fy,fw,fh]=KRAJE[k].f;
+    const g0=P[k][0],roz=g0?Math.max(g0.b[2]-g0.b[0],g0.b[3]-g0.b[1])*s:0;if(roz<11)male.push([k,ok]);
+    for(const{p,b}of P[k]){const x=b[0]*s+ox,y=b[1]*s+oy,w=(b[2]-b[0])*s,h=(b[3]-b[1])*s;if(x>vw||y>vh||x+w<0||y+h<0||Math.max(w,h)<.8)continue;
+      if(!ok){cx.fillStyle=lad;cx.fill(p)}
+      else if(S.tryb=='flagi'&&img.complete&&img.naturalWidth){cx.save();cx.clip(p);cx.drawImage(img,fx*320+1,fy*214+1,fw-2,fh-2,b[0],b[1],b[2]-b[0],b[3]-b[1]);cx.restore()}
+      else if(S.tryb=='reg'){const w=wzor(regOf[k][0]);w.setTransform(new DOMMatrix().scale(1/s).rotate(-45).scale(26/512,1));cx.fillStyle=w;cx.fill(p)}
+      else{cx.fillStyle=HEX[KRAJE[k].c.indexOf(Math.max(...KRAJE[k].c))];cx.fill(p)}
+      cx.lineWidth=.6/s;cx.strokeStyle=ok?(ciemny?'#0d1418':'#33434b'):kr;cx.stroke(p);
+    }}
+  const zazn=KRAJE[S.wid]?[S.wid]:S.wid=='swiat'?[]:widok(S.wid)[1];
+  const obrys=(l,c,w)=>{cx.strokeStyle=c;cx.lineWidth=w/s;for(const k of l)for(const{p}of P[k])cx.stroke(p)};
+  if(!f&&!S.edit&&zazn.length){obrys(zazn,ciemny?'#fff':'#0b1013',1.8)}else if(KRAJE[S.wid])obrys(zazn,ciemny?'#fff':'#0b1013',2);
+  if(hov)obrys([hov],ciemny?'#fff':'#0b1013',2.4);
+  cx.setTransform(dpr,0,0,dpr,0,0);const r=prom();
+  for(const[k,ok]of male.sort((a,b)=>a[1]-b[1])){const[X,Y]=KRAJE[k].p,x=X*s+ox,y=Y*s+oy;if(x<-9||y<-9||x>vw+9||y>vh+9)continue;const q=ok?r:r*.55;
+    cx.beginPath();cx.arc(x,y,q,0,7);cx.save();
+    if(!ok){cx.fillStyle=lad;cx.fill()}
+    else if(S.tryb=='flagi'&&img.complete&&img.naturalWidth){cx.clip();const[a,b,w,h]=KRAJE[k].f,z=2*r/Math.min(w,h);cx.drawImage(img,a*320,b*214,w,h,x-w*z/2,y-h*z/2,w*z,h*z)}
+    else if(S.tryb=='reg'){const w=wzor(regOf[k][0]);w.setTransform(new DOMMatrix().rotate(-45).scale(26/512,1));cx.fillStyle=w;cx.fill()}
+    else{cx.fillStyle=HEX[KRAJE[k].c.indexOf(Math.max(...KRAJE[k].c))];cx.fill()}
+    cx.restore();cx.beginPath();cx.arc(x,y,q,0,7);cx.lineWidth=k==hov||zazn.includes(k)?2:1;cx.strokeStyle=ok?(ciemny?'#fff':'#14191c'):kr;cx.stroke()}
+}
+const prom=()=>Math.min(11,(vw<600?1.5:2.6)+vw/500+V.k*(vw<600?.8:.55));
+const maluj=()=>{if(!plan)plan=requestAnimationFrame(rysuj)};
+function trafienie(px,py){const[s,ox,oy]=tx(),x=(px-ox)/s,y=(py-oy)/s;let best=null,bd=prom()+3;
+  for(const k of KEYS){const g=P[k][0];if(g&&Math.max(g.b[2]-g.b[0],g.b[3]-g.b[1])*s>=11)continue;const d=Math.hypot(KRAJE[k].p[0]*s+ox-px,KRAJE[k].p[1]*s+oy-py);if(d<bd){bd=d;best=k}}
+  if(best)return best;
+  for(const k of KEYS)for(const{p,b}of P[k])if(x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]&&hit.isPointInPath(p,x,y))return k;return null}
+function dymek(k,x,y){const t=$('tip');if(!k){t.style.display='none';return}
+  t.innerHTML=flaga(k,44)+`<div><strong>${KRAJE[k].n}</strong><br>${paski(KRAJE[k].c).filter(c=>c[0]>=1).slice(0,4).map(([v,i])=>`${KOL[i]} ${pr(v)}`).join(', ')}</div>`;
+  t.style.display='flex';t.style.left=Math.max(4,Math.min(vw-t.offsetWidth-4,x+14))+'px';t.style.top=(y+18+t.offsetHeight>vh?y-t.offsetHeight-12:y+18)+'px'}
+function zoom(f,px=vw/2,py=vh/2){const[s,ox,oy]=tx(),wx=(px-ox)/s,wy=(py-oy)/s;V.k=Math.max(1,Math.min(40,V.k*f));const n=base*V.k;V.x=wx-(px-vw/2)/n-BOX[0]-BOX[2]/2;V.y=wy-(py-vh/2)/n-BOX[1]-BOX[3]/2;ogranicz();maluj()}
+function doRegionu(id){
+  if(id=='swiat'){V={k:1,x:0,y:0};ogranicz();maluj();return}
+  const l=KRAJE[id]?regOf[id][3]:widok(id)[1];if(!l.length)return;let b=[1e9,1e9,-1e9,-1e9];
+  for(const k of l){const[X,Y]=KRAJE[k].p,g=P[k][0]?.b||[X,Y,X,Y],c=k=='RU'&&id!='eu-wsch'?[545,g[1]+30,610,g[3]]:g;b=[Math.min(b[0],c[0]),Math.min(b[1],c[1]),Math.max(b[2],c[2]),Math.max(b[3],c[3])]}
+  V.k=Math.min(14,.86*Math.min(vw/(b[2]-b[0]),vh/(b[3]-b[1]))/base);V.x=(b[0]+b[2])/2-BOX[0]-BOX[2]/2;V.y=(b[1]+b[3])/2-BOX[1]-BOX[3]/2;ogranicz();maluj()}
+const pt=new Map();let ruch=0,odl=0;
+const poz=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{pt.set(e.pointerId,poz(e));ruch=0;odl=0;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{const q=poz(e),o=pt.get(e.pointerId);
+  if(!o){const h=trafienie(...q);if(h!=hov){hov=h;maluj()}dymek(h,...q);cv.style.cursor=h?'pointer':'grab';return}
+  pt.set(e.pointerId,q);
+  if(pt.size==2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(odl)zoom(d/odl,(a[0]+b[0])/2,(a[1]+b[1])/2);odl=d;ruch=99;return}
+  ruch+=Math.abs(q[0]-o[0])+Math.abs(q[1]-o[1]);if(ruch>5){const s=base*V.k;V.x-=(q[0]-o[0])/s;V.y-=(q[1]-o[1])/s;ogranicz();dymek(null);maluj()}});
+cv.addEventListener('pointerup',e=>{const q=poz(e);pt.delete(e.pointerId);if(ruch>5)return;const k=trafienie(...q);
+  if(!k)return;
+  // na telefonie w widoku świata państwa są za małe na palec: pierwszy dotyk przybliża region
+  if(tel.matches&&!S.edit&&V.k<2){dymek(null);wybierz(regOf[k][0],true);return}
+  if(S.edit){S.moj=przel(S.moj,k);zapisz();odswiez()}else{wybierz(k,false);if(e.pointerType!='mouse'&&!tel.matches)dymek(k,...q)}});
+cv.addEventListener('pointercancel',e=>pt.delete(e.pointerId));
+cv.addEventListener('pointerleave',()=>{hov=null;dymek(null);maluj()});
+cv.addEventListener('dblclick',e=>zoom(2,...poz(e)));
+cv.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(Math.exp(-e.deltaY*.01),...poz(e))},{passive:false});
+$('zi').onclick=()=>zoom(1.7);$('zo').onclick=()=>zoom(1/1.7);$('zr').onclick=()=>doRegionu('swiat');
+function motyw(){const m=getComputedStyle(document.body).color.match(/[\d.]+/g);ciemny=+m[0]>(+m[0]>1?128:.5);maluj()}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',motyw);
+const mo=new MutationObserver(motyw);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const ro=new ResizeObserver(()=>{const r=$('plot').getBoundingClientRect();if(!r.width)return;vw=r.width;vh=r.height;dpr=Math.min(2,devicePixelRatio||1);cv.width=vw*dpr;cv.height=vh*dpr;baza();ogranicz();maluj()});ro.observe($('plot'));
+img.onload=maluj;img.src='flagi.webp';
+
+function odswiez(){filtry();panel();wyniki();regiony();maluj()}
+symbole();
+const start=d=>{if(d&&d.S){Object.assign(S,d.S);symbole()}$('sort').value=S.sort;odswiez();motyw()};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({S}));
+if(hot&&hot.ready)hot.ready(start);else start((hot&&hot.data)||{});
+}
+</script></body></html>
