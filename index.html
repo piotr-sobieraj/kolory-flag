@@ -42,7 +42,7 @@ h1{font-size:clamp(30px,4.4vw,50px);max-width:22ch}
 <section id="ctl" class="w" aria-label="Filtry">
 <div class="row" id="kol"><span class="lab">Kolory na fladze</span></div>
 <div class="row" id="opc"><div class="row" id="log" role="group" aria-label="Jak łączyć wybór"></div>
-<label class="rng" for="min">Kolor zajmuje co najmniej <input id="min" type="range" min="1" max="60" value="1"><b class="num" id="minv">1%</b></label></div>
+<label class="rng" for="min">Kolor zajmuje co najmniej <input id="min" type="range" min="1" max="60" value="1"><b class="num" id="minv">1%</b></label><button id="wycz" style="visibility:hidden">Wyczyść filtry</button></div>
 <div class="row" id="sym"><span class="lab">Symbole</span></div>
 </section>
 <style>
@@ -59,6 +59,9 @@ h1{font-size:clamp(30px,4.4vw,50px);max-width:22ch}
 #pan select{width:100%;font-weight:600}
 .avg{display:flex;flex-direction:column;aspect-ratio:8/5;width:100%;box-shadow:inset 0 0 0 1px #0003;outline:1px solid var(--line)}
 .seg{display:grid;grid-template-columns:1fr 1fr}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;margin-left:-1px}.duzy{width:44px;height:28px}
+.opisy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:6px 0 0;font-size:15px;line-height:1.35}.opisy dt{color:var(--mut)}.opisy dd{margin:0}
+.karty{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 16px;max-height:340px;overflow-y:auto}
+.karty button{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:start;text-align:left;border:0;background:none;padding:6px;font-size:14px;line-height:1.3}.karty button:hover{background:var(--soft)}.karty strong{display:block;font-size:15px}
 .nz{display:flex;gap:10px;align-items:center}.avg i{display:block;min-height:0}
 .bars{display:grid;grid-template-columns:18px auto minmax(0,1fr) auto;gap:5px 8px;align-items:center;font-size:15px}
 .trk{height:12px;background:var(--soft);position:relative}.trk i{display:block;height:100%;box-shadow:inset 0 0 0 1px #0004}
@@ -119,6 +122,8 @@ h2{font-size:24px}button,select{min-height:48px}
 #log button{justify-content:center;border-radius:0;font-size:15px;padding:4px;margin-left:-1px;line-height:1.15}#log button:first-child{border-radius:6px 0 0 6px;margin:0}#log button:last-child{border-radius:0 6px 6px 0}
 .rng{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;gap:0 10px;margin-top:8px}.rng input{grid-column:1/-1;grid-row:2;width:100%;height:48px;margin:0}.rng b{grid-column:2;grid-row:1}
 .kar{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-16px;padding:3px 16px;scroll-padding-inline:16px;scrollbar-width:none}.kar>*{flex:none;scroll-snap-align:start}
+#app[data-tab=sym] #hits{min-height:166px}
+.karty{display:flex;overflow-x:auto;max-height:none;gap:4px;margin-inline:-16px;padding-inline:10px;scrollbar-width:none}.karty button{flex:none;width:172px;grid-template-columns:minmax(0,1fr);gap:5px;height:106px;overflow:hidden;align-content:start}.karty strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hits .fls{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:12px;gap:2px;scrollbar-width:none}#hits .fls button{flex:none}
 .fls button{padding:8px 4px}
 .stan{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px;min-height:44px}.stan button{flex:none;min-height:44px}
@@ -147,7 +152,7 @@ h2{font-size:24px}button,select{min-height:48px}
 <p>Udziały kolorów pochodzą z pikseli flag narysowanych w ich urzędowych proporcjach. Każdy piksel trafił do jednego z ośmiu kolorów; brązy, szarości i fiolety z herbów to „inne”. Średnia regionu liczy każdą flagę tak samo, bez względu na wielkość państwa.</p>
 <p>„Zmieszane kolory” to średnia światła ze wszystkich pikseli: kolor, jaki zobaczysz, gdy flagi będą tak daleko, że zleją się w jedną plamę. To nie jest mieszanie farb, które dałoby ciemniejszy wynik.</p>
 <p>Bordo (Katar, Łotwa) jest liczone jako czerwony, złoto jako żółty. Granica między niebieskim a błękitnym jest umowna: zdecydował odcień, a przy Estonii, Gabonie i Komorach oficjalna nazwa koloru.</p>
-<p>Symbole oznaczone są ręcznie, razem z drobnymi elementami herbów, dlatego np. Chorwacja ma półksiężyc i gwiazdę. Union Jack liczy się też jako krzyż.</p>
+<p>Symbole i ich opisy oznaczone są ręcznie, razem z drobnymi elementami herbów, dlatego np. Chorwacja ma półksiężyc i gwiazdę. Union Jack liczy się też jako krzyż.</p>
 <p>Zbiór to 193 państwa ONZ oraz Kosowo, Palestyna, Tajwan i Watykan. Afganistan ma trójkolorową flagę używaną w ONZ, nie flagę talibów. Terytoria zależne (np. Grenlandia) są szare. Podział na regiony jest umowny.</p>
 <p class="mut">Rysunki flag: <a href="https://github.com/hampusborgos/country-flags">country-flags</a> (Wikimedia, domena publiczna), z poprawioną flagą Syrii i Sudanu Południowego. Granice: <a href="https://github.com/topojson/world-atlas">Natural Earth 1:50m</a>; Krym pokazany jako część Ukrainy.</p></div></details></section>
 <nav class="tel" id="stopka" aria-label="Części strony"><a href="#gora">Mapa i kolory</a><a href="#regiony">Porównanie regionów</a><a href="#tab">Symbole na kontynentach</a></nav>
@@ -188,6 +193,9 @@ function widok(id){ // region: [nazwa, lista państw]
   if(id.startsWith('k:'))return[id.slice(2),kont(id.slice(2))];
   const r=REGIONY.find(r=>r[0]==id);return[r[1],r[3]];
 }
+// opisy zaznaczonych symboli danego państwa, np. „gałązka oliwna”
+const opisSym=k=>S.sym.filter(s=>s!='-'&&ma(k,s)).map(s=>OPISY[k][s]).join('; ');
+const karty=l=>`<div class="karty">${l.map(k=>`<button data-k="${k}">${flaga(k,32)}<span><strong>${KRAJE[k].n}</strong>${opisSym(k)}</span></button>`).join('')}</div>`;
 const pr=v=>v>0&&v<1?'<1%':Math.round(v)+'%';
 function pasuje(k){
   const c=KRAJE[k].c,has=i=>c[i]>=S.min;
@@ -216,7 +224,7 @@ function panel(){
     const r=regOf[S.wid],pod=KEYS.filter(k=>k!=S.wid).map(k=>[k,KRAJE[k].c.reduce((a,v,i)=>a+Math.abs(v-kraj.c[i]),0)]).sort((a,b)=>a[1]-b[1]).slice(0,6).map(x=>x[0]);
     h+=`<div class="row" style="gap:14px">${flaga(S.wid,120)}</div><h3>${kraj.n}</h3><p class="row"><span class="sw duzy" style="background:${mieszaj([S.wid])}"></span>Wszystkie kolory po zmieszaniu</p>${slupki(kraj.c)}
     <p class="mut">Kreska: średnia światowa.</p>
-    <p><strong>Symbole:</strong> ${kraj.s?[...kraj.s].map(s=>SYM[s]).join(', '):'brak'}</p>
+    <div><strong>Symbole na fladze</strong>${kraj.s?`<dl class="opisy">${[...kraj.s].map(s=>`<dt>${SYM[s]}</dt><dd>${OPISY[S.wid][s]}</dd>`).join('')}</dl>`:'<p>Brak, same pasy lub pola.</p>'}</div>
     <div><p class="mut" style="margin-bottom:6px">Najbliższy rozkład kolorów</p>${listaFlag(pod,28)}</div>
     <button data-w="${r[0]}">Pokaż region: ${r[1]}</button>`;
   }else{
@@ -244,7 +252,7 @@ function wybierz(id,zoom){S.wid=id;S.tab='reg';if(id!='moj')S.edit=false;if(zoom
 
 // ---------- filtry ----------
 function filtry(){
-  $('kol').innerHTML='<span class="lab">Kolory na fladze</span>'+KOL.slice(0,8).map((n,i)=>`<button data-i="${i}" aria-pressed="${S.kol.includes(i)}"><span class="sw" style="background:${HEX[i]}"></span><span>${n.replace("ńcz","ń&shy;cz")}</span> <small class="num">${KEYS.filter(k=>KRAJE[k].c[i]>=S.min).length}</small></button>`).join('')+(filtr()?'<button id="wycz">Wyczyść filtry</button>':'');
+  $('kol').innerHTML='<span class="lab">Kolory na fladze</span>'+KOL.slice(0,8).map((n,i)=>`<button data-i="${i}" aria-pressed="${S.kol.includes(i)}"><span class="sw" style="background:${HEX[i]}"></span><span>${n.replace("ńcz","ń&shy;cz")}</span> <small class="num">${KEYS.filter(k=>KRAJE[k].c[i]>=S.min).length}</small></button>`).join('');$('wycz').style.visibility=filtr()?'visible':'hidden';
   $('sym').innerHTML='<span class="lab">Symbole</span>'+Object.keys(SYM).map(s=>`<button data-s="${s}" aria-pressed="${S.sym.includes(s)}">${SYM[s]} <small class="num">${KEYS.filter(k=>ma(k,s)).length}</small></button>`).join('');
   $('log').innerHTML=Object.keys(LOG).map(l=>`<button data-l="${l}" aria-pressed="${S.log==l}">${LOG[l]}</button>`).join('');
   $('mode').innerHTML=Object.keys(TRYB).map(t=>`<button data-t="${t}" aria-pressed="${S.tryb==t}">${TRYB[t]}</button>`).join('');
@@ -266,7 +274,7 @@ function wyniki(){
   // telefon: pasek flag ma stałą wysokość, żeby przyciski nie uciekały spod palca
   if(!filtr()){$('hits').innerHTML=`<div class="tel"><div class="stan"><span class="mut">Wybierz kolor albo dotknij mapy</span></div>${listaFlag(KEYS,32)}</div>`;return}
   const opis=[...S.kol.map(i=>KOL[i]),...S.sym.map(s=>SYM[s])].join(S.log=='lub'?' lub ':' + ');
-  $('hits').innerHTML=`<div class="stan tel-f"><span><strong>${l.length}</strong> z ${KEYS.length} państw</span><button data-x="1">Wyczyść filtry</button></div><p class="opis${l.length?'':' pusto'}"><strong>${opis}:</strong> ${l.length?'':'żadna flaga nie pasuje. Odznacz coś albo zmniejsz wymagany udział.'}</p>${listaFlag(l,32)}`;
+  $('hits').innerHTML=`<div class="stan tel-f"><span><strong>${l.length}</strong> z ${KEYS.length} państw</span><button data-x="1">Wyczyść filtry</button></div><p class="opis${l.length?'':' pusto'}"><strong>${opis}:</strong> ${l.length?'':'żadna flaga nie pasuje. Odznacz coś albo zmniejsz wymagany udział.'}</p>${S.sym.some(s=>s!='-')?karty(l):listaFlag(l,32)}`;
 }
 $('hits').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){S.kol=[];S.sym=[];odswiez()}else wybierz(b.dataset.k,true)});
 
@@ -345,7 +353,7 @@ function trafienie(px,py){const[s,ox,oy]=tx(),x=(px-ox)/s,y=(py-oy)/s;let best=n
   if(best)return best;
   for(const k of KEYS)for(const{p,b}of P[k])if(x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]&&hit.isPointInPath(p,x,y))return k;return null}
 function dymek(k,x,y){const t=$('tip');if(!k){t.style.display='none';return}
-  t.innerHTML=flaga(k,44)+`<div><strong>${KRAJE[k].n}</strong><br>${paski(KRAJE[k].c).filter(c=>c[0]>=1).slice(0,4).map(([v,i])=>`${KOL[i]} ${pr(v)}`).join(', ')}</div>`;
+  t.innerHTML=flaga(k,44)+`<div><strong>${KRAJE[k].n}</strong><br>${paski(KRAJE[k].c).filter(c=>c[0]>=1).slice(0,4).map(([v,i])=>`${KOL[i]} ${pr(v)}`).join(', ')}${KRAJE[k].s?`<br><span class="mut">${opisSym(k)||[...KRAJE[k].s].filter(s=>s!='H').slice(0,3).map(s=>OPISY[k][s]).join('; ')||OPISY[k].H}</span>`:''}</div>`;
   t.style.display='flex';t.style.left=Math.max(4,Math.min(vw-t.offsetWidth-4,x+14))+'px';t.style.top=(y+18+t.offsetHeight>vh?y-t.offsetHeight-12:y+18)+'px'}
 function zoom(f,px=vw/2,py=vh/2){const[s,ox,oy]=tx(),wx=(px-ox)/s,wy=(py-oy)/s;V.k=Math.max(1,Math.min(40,V.k*f));const n=base*V.k;V.x=wx-(px-vw/2)/n-BOX[0]-BOX[2]/2;V.y=wy-(py-vh/2)/n-BOX[1]-BOX[3]/2;ogranicz();maluj()}
 function doRegionu(id){
